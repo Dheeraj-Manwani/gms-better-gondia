@@ -58,7 +58,6 @@ import {
 } from "@/lib/utils";
 import { Badge } from "@/components/badge";
 import { useLanguage } from "@/hooks/use-language";
-import type { ComplaintSummary } from "@/ai/flows/summarize-complaint-flow";
 import {
   Tooltip,
   TooltipContent,
@@ -221,10 +220,10 @@ const HistoryEntry: React.FC<{
   const remarkBubbleClass = cn(
     "bg-muted/50 dark:bg-muted/20 border-border",
     isStakeholderRemark &&
-      "bg-amber-50 dark:bg-amber-950/40 border-amber-500/50",
+    "bg-amber-50 dark:bg-amber-950/40 border-amber-500/50",
     isInternalRemark &&
-      !isSubmission &&
-      "bg-slate-50 dark:bg-slate-900/20 border-slate-500/30"
+    !isSubmission &&
+    "bg-slate-50 dark:bg-slate-900/20 border-slate-500/30"
   );
 
   const remarkTextClass = cn(
@@ -316,7 +315,7 @@ const HistoryEntry: React.FC<{
                       className={cn(
                         "text-muted-foreground",
                         isStakeholderRemark &&
-                          "bg-amber-200 dark:bg-amber-800 text-amber-900 dark:text-amber-100"
+                        "bg-amber-200 dark:bg-amber-800 text-amber-900 dark:text-amber-100"
                       )}
                     >
                       {userInitials}
@@ -486,11 +485,11 @@ const HistoryIcon = ({
 
 const statusColors: {
   [key in Complaint["status"]]:
-    | "success"
-    | "warning"
-    | "destructive"
-    | "default"
-    | "secondary";
+  | "success"
+  | "warning"
+  | "destructive"
+  | "default"
+  | "secondary";
 } = {
   Open: "default",
   Assigned: "default",
@@ -633,9 +632,7 @@ export default function ComplaintDetails({
   const { t } = useLanguage();
   const { role } = useRole();
   const { features } = useAdvancedFeatures();
-  const [aiSummary, setAiSummary] = React.useState<ComplaintSummary | null>(
-    null
-  );
+
   const [isSummaryLoading, setIsSummaryLoading] = React.useState(false);
   const [isLinkDialogOpen, setIsLinkDialogOpen] = React.useState(false);
   const [isSplitDialogOpen, setIsSplitDialogOpen] = React.useState(false);
@@ -650,30 +647,8 @@ export default function ComplaintDetails({
 
   // Reset state when complaint changes
   React.useEffect(() => {
-    setAiSummary(null);
     setIsSummaryLoading(false);
   }, [complaint.id]);
-
-  const handleGenerateSummary = async () => {
-    setIsSummaryLoading(true);
-    try {
-      const res = await fetch("/api/ai/summarize", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(complaint),
-      });
-      if (!res.ok) throw new Error("summarize failed");
-      const result = await res.json();
-      setAiSummary(result as ComplaintSummary);
-    } catch (error) {
-      console.error("Error generating AI summary:", error);
-      toast.error(
-        "AI Summary Failed: Could not generate a summary for this complaint. The API key might be missing or invalid."
-      );
-    } finally {
-      setIsSummaryLoading(false);
-    }
-  };
 
   const handleLinkComplaint = (targetComplaintId: string, reason: string) => {
     const targetComplaint = complaints.find((c) => c.id === targetComplaintId);
@@ -746,8 +721,7 @@ export default function ComplaintDetails({
 
       const result = await response.json();
       toast.success(
-        `Complaint split successfully into ${
-          result.displayIds?.length || splits.length
+        `Complaint split successfully into ${result.displayIds?.length || splits.length
         } complaints.`
       );
 
@@ -920,37 +894,6 @@ export default function ComplaintDetails({
           </div>
         </div>
         <div className="flex items-center gap-2 ml-4">
-          {features.enableAiSummary && (
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="text-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-60"
-                    onClick={handleGenerateSummary}
-                    disabled={isSummaryLoading}
-                  >
-                    {isSummaryLoading ? (
-                      <Loader2 className="size-4 animate-spin" />
-                    ) : (
-                      <>
-                        {aiSummary ? (
-                          <RotateCcw className="mr-2 size-3.5" />
-                        ) : (
-                          <Sparkles className="mr-2 size-3.5" />
-                        )}{" "}
-                        {t(aiSummary ? "regenerate" : "ai_summary")}
-                      </>
-                    )}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Generate AI Summary</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          )}
           <Button
             variant="ghost"
             size="icon"
@@ -1042,7 +985,7 @@ export default function ComplaintDetails({
 
           {/* --- WEB VIEW --- */}
           <div className="print:hidden">
-            {features.enableAiSummary && (aiSummary || isSummaryLoading) && (
+            {features.enableAiSummary && isSummaryLoading && (
               <Card className="bg-blue-50 border-blue-200 dark:bg-blue-950/50 dark:border-blue-800">
                 <CardHeader className="p-4 flex-row items-center justify-between">
                   <div className="space-y-1">
@@ -1056,46 +999,35 @@ export default function ComplaintDetails({
                   </div>
                 </CardHeader>
                 <CardContent className="p-4 pt-0">
-                  {isSummaryLoading && !aiSummary ? (
+                  {isSummaryLoading ? (
                     <div className="flex items-center gap-3 text-sm text-muted-foreground">
                       <Loader2 className="size-4 animate-spin" />
                       <span>{t("generating_summary")}</span>
                     </div>
                   ) : (
-                    aiSummary && (
-                      <div className="space-y-3 text-sm text-blue-900/80 dark:text-blue-200/80">
+
+                    <div className="space-y-3 text-sm text-blue-900/80 dark:text-blue-200/80">
+                      <div>
+                        <h4 className="font-semibold text-blue-900 dark:text-blue-300 mb-1 flex items-center gap-2">
+                          <BrainCircuit className="size-4" /> {t("summary")}
+                        </h4>
+
+                      </div>
+                      <div className="grid grid-cols-2 gap-3 pt-2 border-t border-blue-200 dark:border-blue-800/50">
                         <div>
-                          <h4 className="font-semibold text-blue-900 dark:text-blue-300 mb-1 flex items-center gap-2">
-                            <BrainCircuit className="size-4" /> {t("summary")}
+                          <h4 className="font-semibold text-blue-900 dark:text-blue-300 mb-1">
+                            {t("suggested_priority")}
                           </h4>
-                          <p className="italic text-xs+">
-                            "{aiSummary.summary}"
-                          </p>
+
                         </div>
-                        <div className="grid grid-cols-2 gap-3 pt-2 border-t border-blue-200 dark:border-blue-800/50">
-                          <div>
-                            <h4 className="font-semibold text-blue-900 dark:text-blue-300 mb-1">
-                              {t("suggested_priority")}
-                            </h4>
-                            <Badge
-                              variant={
-                                aiSummary.suggestedPriority === "High"
-                                  ? "destructive"
-                                  : "secondary"
-                              }
-                            >
-                              {aiSummary.suggestedPriority}
-                            </Badge>
-                          </div>
-                          <div>
-                            <h4 className="font-semibold text-blue-900 dark:text-blue-300 mb-1">
-                              {t("sentiment")}
-                            </h4>
-                            <p>{aiSummary.sentiment}</p>
-                          </div>
+                        <div>
+                          <h4 className="font-semibold text-blue-900 dark:text-blue-300 mb-1">
+                            {t("sentiment")}
+                          </h4>
                         </div>
                       </div>
-                    )
+                    </div>
+
                   )}
                 </CardContent>
               </Card>

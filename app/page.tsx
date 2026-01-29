@@ -13,7 +13,6 @@ import type {
   RemarkVisibility,
 } from "@/lib/types";
 import ComplaintsView from "@/components/complaints-view";
-import AnalyticsDashboard from "@/components/analytics-dashboard";
 import WelcomeGuide from "@/components/welcome-guide";
 import { useRole } from "@/hooks/use-role";
 import { useNotifications } from "@/hooks/use-notifications";
