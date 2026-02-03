@@ -14,12 +14,12 @@
 
 ## System Overview
 
-Mitra GMS is a Next.js 15 (App Router) application that combines a rich React client, secure API routes, and a PostgreSQL database managed with Prisma. The UI layer leans on shadcn/Radix primitives, Tailwind CSS, and TanStack Query for data orchestration. Authentication flows through Google OAuth (via NextAuth) with JWT sessions, while long-running admin tasks—analytics, exports, AI enrichment—run through API routes and background-friendly scripts.
+Mitra GMS is a Next.js 15 (App Router) application that combines a rich React client, secure API routes, and a PostgreSQL database managed with Prisma. The UI layer leans on shadcn/Radix primitives, Tailwind CSS, and TanStack Query for data orchestration. Authentication flows through Google OAuth (via NextAuth) with JWT sessions, while long-running admin tasks—analytics and exports
 
 ```
 ┌── app/                   // App Router pages & API routes
 │   ├── auth/              // Sign-in/up, error, loading states
-│   ├── api/               // Complaint, analytics, AI, notification endpoints
+│   ├── api/               // Complaint, analytics, notification endpoints
 │   └── (dashboard views)  // Auth-wrapped complaint workspace
 ├── components/            // UI primitives, charts, dialogs, tables
 ├── hooks/                 // Client hooks (role, language, onboarding, etc.)
@@ -37,7 +37,7 @@ Mitra GMS is a Next.js 15 (App Router) application that combines a rich React cl
 | Data       | Prisma ORM on PostgreSQL, TanStack Query for client caching           |
 | Auth       | NextAuth (Google OAuth + custom roles)                                |
 | Tooling    | TypeScript, ESLint 9, Turbopack dev/build, pnpm                       |
-| Automation | Excel export helpers, notifications system, AI-ready Genkit endpoints |
+| Automation | Excel export helpers, notifications system|
 
 ## Getting Started
 
@@ -62,7 +62,6 @@ DATABASE_URL="postgresql://user:password@localhost:5432/mitra_gms"
 NEXTAUTH_SECRET="replace-with-long-random-string"
 GOOGLE_CLIENT_ID="your-google-oauth-client-id"
 GOOGLE_CLIENT_SECRET="your-google-oauth-secret"
-GEMINI_API_KEY="optional-ai-key"
 ```
 
 - `DATABASE_URL` powers Prisma + NextAuth persistence.
@@ -89,8 +88,7 @@ pnpm build && pnpm start   # Production build & serve
 - **Complaints command center** – `components/complaints-view` hosts list, filters, tabs, and split/merge flows backed by `/api/complaints`.
 - **Advanced roles** – Rich enum definitions (`prisma/schema.prisma`) cover collector offices, departments, and elected officials; helper utilities in `lib/utils.ts` map roles to departments and views.
 - **Remarks & notifications** – History, remark visibility, and notification APIs enforce traceability for every action.
-- **Analytics-ready data** – Server APIs (`app/api/analytics`) aggregate counts and trends; React Query keeps dashboards snappy.
-- **AI scaffolding** – `/api/ai/find-stale` and `/api/ai/summarize` routes return placeholders today but are wired for Genkit signals, making it easy to plug in Gemini once keys are available.
+- **Analytics-ready data** – Server APIs (`app/api/analytics`) aggregate counts and trends; 
 - **Internationalization** – Locale JSON files (`lib/locales/{en,hi,mr}.json`) plus a `useLanguage` hook enable on-the-fly translations.
 
 ## Development Tips
